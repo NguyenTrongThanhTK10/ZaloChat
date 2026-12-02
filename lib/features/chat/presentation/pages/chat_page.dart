@@ -885,138 +885,173 @@ class _ChatPageState extends ConsumerState<ChatPage>
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: theme.colorScheme.surface,
         titleSpacing: 0,
-        title: Row(
-          children: [
-            if (conversation != null) ...[
-              IconButton(
-                tooltip: 'Xem thông tin ${conversation.title}',
-                padding: EdgeInsets.zero,
-                iconSize: 38,
-                onPressed: () => context.push(
-                  '/people/${Uri.encodeComponent(conversation.peerId)}',
-                ),
-                icon: ChatAvatar(
-                  name: conversation.title,
-                  imageUrl: conversation.avatarUrl,
-                  size: 38,
-                  online: conversation.isOnline == true,
-                  isGroup: conversation.isGroup,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    conversation?.title ?? 'Tin nhắn',
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (conversation?.isOnline == true)
-                    Text(
-                      'Đang hoạt động',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: AppColors.online,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
+        title: conversation == null
+            ? const Text('Tin nhắn')
+            : _conversationHeader(context, conversation),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1),
         ),
       ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
-          child: Column(
-            children: [
-              Expanded(
-                child: detail.hasError
-                    ? ContentState(
-                        icon: Icons.error_outline_rounded,
-                        title: 'Không mở được cuộc trò chuyện',
-                        message: 'Vui lòng thử lại.',
-                        actionLabel: 'Thử lại',
-                        onAction: () => ref.invalidate(
-                          conversationDetailProvider(widget.conversationId),
-                        ),
-                      )
-                    : Stack(
-                        children: [
-                          messages.when(
-                            loading: () => const _ChatMessagesSkeleton(),
-                            error: (_, _) => ContentState(
-                              icon: Icons.wifi_off_rounded,
-                              title: 'Không tải được tin nhắn',
-                              message: 'Kiểm tra kết nối rồi thử lại.',
-                              actionLabel: 'Thử lại',
-                              onAction: () => ref
-                                  .read(
-                                    messagesProvider(widget.conversationId)
-                                        .notifier,
-                                  )
-                                  .refresh(),
-                            ),
-                            data: (items) => items.isEmpty
-                                ? const ContentState(
-                                    icon: Icons.chat_bubble_outline_rounded,
-                                    title: 'Bắt đầu trò chuyện',
-                                    message: 'Gửi lời chào để bắt đầu cuộc trò chuyện.',
-                                  )
-                                : _messageList(
-                                    items,
-                                    currentUserId,
-                                    conversation,
-                                  ),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              children: [
+                Expanded(
+                  child: detail.hasError
+                      ? ContentState(
+                          icon: Icons.error_outline_rounded,
+                          title: 'Không mở được cuộc trò chuyện',
+                          message: 'Vui lòng thử lại.',
+                          actionLabel: 'Thử lại',
+                          onAction: () => ref.invalidate(
+                            conversationDetailProvider(widget.conversationId),
                           ),
-                          if (_showLatestButton && messages.hasValue)
-                            Positioned(
-                              right: AppSpacing.lg,
-                              bottom: AppSpacing.lg,
-                              child: FloatingActionButton.small(
-                                heroTag: 'latest-message',
-                                tooltip: 'Đến tin nhắn mới nhất',
-                                onPressed: () => _scrollController.animateTo(
-                                  0,
-                                  duration: const Duration(milliseconds: 260),
-                                  curve: Curves.easeOutCubic,
-                                ),
-                                child: const Icon(Icons.arrow_downward_rounded),
+                        )
+                      : Stack(
+                          children: [
+                            messages.when(
+                              loading: () => const _ChatMessagesSkeleton(),
+                              error: (_, _) => ContentState(
+                                icon: Icons.wifi_off_rounded,
+                                title: 'Không tải được tin nhắn',
+                                message: 'Kiểm tra kết nối rồi thử lại.',
+                                actionLabel: 'Thử lại',
+                                onAction: () => ref
+                                    .read(
+                                      messagesProvider(widget.conversationId)
+                                          .notifier,
+                                    )
+                                    .refresh(),
                               ),
+                              data: (items) => items.isEmpty
+                                  ? const ContentState(
+                                      icon: Icons.chat_bubble_outline_rounded,
+                                      title: 'Bắt đầu trò chuyện',
+                                      message: 'Gửi lời chào để bắt đầu cuộc trò chuyện.',
+                                    )
+                                  : _messageList(
+                                      items,
+                                      currentUserId,
+                                      conversation,
+                                    ),
                             ),
-                        ],
-                      ),
-              ),
-              if (connection == ConnectionStatus.disconnected)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.sm,
+                            if (_showLatestButton && messages.hasValue)
+                              Positioned(
+                                right: AppSpacing.lg,
+                                bottom: AppSpacing.lg,
+                                child: FloatingActionButton.small(
+                                  heroTag: 'latest-message',
+                                  tooltip: 'Đến tin nhắn mới nhất',
+                                  onPressed: () => _scrollController.animateTo(
+                                    0,
+                                    duration: const Duration(milliseconds: 260),
+                                    curve: Curves.easeOutCubic,
+                                  ),
+                                  child: const Icon(
+                                    Icons.arrow_downward_rounded,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                ),
+                if (connection == ConnectionStatus.disconnected)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.sm,
+                    ),
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.wifi_off_rounded, size: 16),
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            'Ngoại tuyến · tin văn bản sẽ gửi lại khi có mạng',
+                            style: theme.textTheme.labelMedium,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                if (!detail.hasError) _composer(context, constraints.maxHeight),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _conversationHeader(BuildContext context, Conversation conversation) {
+    final theme = Theme.of(context);
+    final status = conversation.isTyping
+        ? 'Đang nhập…'
+        : conversation.isOnline == true
+        ? 'Đang hoạt động'
+        : null;
+    return Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      child: Tooltip(
+        message: 'Xem thông tin ${conversation.title}',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.push(
+            '/people/${Uri.encodeComponent(conversation.peerId)}',
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              children: [
+                ChatAvatar(
+                  name: conversation.title,
+                  imageUrl: conversation.avatarUrl,
+                  size: 40,
+                  online: conversation.isOnline == true,
+                  isGroup: conversation.isGroup,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.wifi_off_rounded, size: 16),
-                      const SizedBox(width: AppSpacing.sm),
-                      Flexible(
-                        child: Text(
-                          'Ngoại tuyến · tin văn bản sẽ gửi lại khi có mạng',
-                          style: theme.textTheme.labelMedium,
+                      Text(
+                        conversation.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
+                      if (status != null)
+                        Text(
+                          status,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
                     ],
                   ),
                 ),
-              if (!detail.hasError) _composer(context),
-            ],
+                const SizedBox(width: AppSpacing.xs),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                  size: 18,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1069,9 +1104,10 @@ class _ChatPageState extends ConsumerState<ChatPage>
               message.createdAt.toLocal(),
             );
         final isMine = message.senderId == currentUserId;
-        final showPeerAvatar =
-            !isMine &&
-            (startsDay || messages[index - 1].senderId != message.senderId);
+        final startsRun = startsDay || !_sameRun(messages[index - 1], message);
+        final endsRun =
+            index == messages.length - 1 ||
+            !_sameRun(message, messages[index + 1]);
         return Column(
           children: [
             if (startsDay) _DayDivider(date: message.createdAt.toLocal()),
@@ -1080,7 +1116,8 @@ class _ChatPageState extends ConsumerState<ChatPage>
               onLongPress: () => _showMessageActions(message, currentUserId),
               currentUserId: currentUserId,
               isMine: isMine,
-              showPeerAvatar: showPeerAvatar,
+              startsRun: startsRun,
+              endsRun: endsRun,
               peerName: conversation?.title ?? 'Người dùng',
               peerAvatarUrl: conversation?.avatarUrl,
               onHeart:
@@ -1109,113 +1146,131 @@ class _ChatPageState extends ConsumerState<ChatPage>
     );
   }
 
-  Widget _composer(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+  Widget _composer(BuildContext context, double availableHeight) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final voiceLocked =
+        _voiceBusy || _speechActive || _recording || _recordedVoice != null;
+    final actionsLocked = _sending || _pickingAttachment || voiceLocked;
+    final hasPreview =
+        (!_speechActive && _lastSpeechError != null) ||
+        _replyTo != null ||
+        _showVoicePanel ||
+        _showEmojiPicker ||
+        _pendingAttachment != null;
+
     return Material(
       color: scheme.surface,
-      elevation: 2,
       child: SafeArea(
         top: false,
+        minimum: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!_speechActive && _lastSpeechError != null)
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                color: scheme.errorContainer,
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.error_outline_rounded,
-                      color: scheme.onErrorContainer,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _lastSpeechError!,
-                        style: TextStyle(color: scheme.onErrorContainer),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Đóng thông báo giọng nói',
-                      onPressed: () => setState(() => _lastSpeechError = null),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
+            const Divider(height: 1),
+            if (hasPreview)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: math.max(
+                    0,
+                    availableHeight - (availableHeight < 240 ? 88 : 160),
+                  ),
                 ),
-              ),
-            if (_replyTo case final reply?)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-                child: _ReplyPreview(
-                  reply: reply,
-                  author: reply.senderId == ref.read(currentUserProvider)?.id
-                      ? 'Bạn'
-                      : ref
-                                .read(
-                                  conversationDetailProvider(
-                                    widget.conversationId,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!_speechActive && _lastSpeechError != null)
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                          color: scheme.errorContainer,
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline_rounded,
+                                color: scheme.onErrorContainer,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _lastSpeechError!,
+                                  style: TextStyle(
+                                    color: scheme.onErrorContainer,
                                   ),
-                                )
-                                .asData
-                                ?.value
-                                .title ??
-                            'Người dùng',
-                  onCancel:
-                      !_recording &&
-                          _recordedVoice == null &&
-                          !_voiceBusy &&
-                          !_sending &&
-                          _attachmentUpload == null
-                      ? () => setState(() => _replyTo = null)
-                      : null,
-                  composer: true,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Đóng thông báo giọng nói',
+                                onPressed: () =>
+                                    setState(() => _lastSpeechError = null),
+                                icon: const Icon(Icons.close_rounded),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (_replyTo case final reply?)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                          child: _ReplyPreview(
+                            reply: reply,
+                            author:
+                                reply.senderId ==
+                                    ref.read(currentUserProvider)?.id
+                                ? 'Bạn'
+                                : ref
+                                          .read(
+                                            conversationDetailProvider(
+                                              widget.conversationId,
+                                            ),
+                                          )
+                                          .asData
+                                          ?.value
+                                          .title ??
+                                      'Người dùng',
+                            onCancel:
+                                !_recording &&
+                                    _recordedVoice == null &&
+                                    !_voiceBusy &&
+                                    !_sending &&
+                                    _attachmentUpload == null
+                                ? () => setState(() => _replyTo = null)
+                                : null,
+                            composer: true,
+                          ),
+                        ),
+                      if (_showVoicePanel) _voicePanel(context),
+                      if (_showEmojiPicker) _emojiPicker(context),
+                      if (_pendingAttachment case final attachment?)
+                        PendingAttachmentPreview(
+                          attachment: attachment,
+                          error: _attachmentError,
+                          retry: _attachmentUpload != null && !_sending,
+                          onRemove: _sending
+                              ? null
+                              : () => setState(() {
+                                  _pendingAttachment = null;
+                                  _attachmentError = null;
+                                  _attachmentUpload = null;
+                                }),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            if (_showVoicePanel) _voicePanel(context),
-            if (_showEmojiPicker) _emojiPicker(context),
-            if (_pendingAttachment case final attachment?)
-              PendingAttachmentPreview(
-                attachment: attachment,
-                error: _attachmentError,
-                retry: _attachmentUpload != null && !_sending,
-                onRemove: _sending
-                    ? null
-                    : () => setState(() {
-                        _pendingAttachment = null;
-                        _attachmentError = null;
-                        _attachmentUpload = null;
-                      }),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   IconButton(
-                    tooltip: _showEmojiPicker
-                        ? 'Đóng biểu tượng cảm xúc'
-                        : 'Chọn biểu tượng cảm xúc',
-                    onPressed:
-                        _speechActive ||
-                            _recording ||
-                            _recordedVoice != null ||
-                            _attachmentUpload != null ||
-                            _pickingAttachment
+                    tooltip: _pendingAttachment == null
+                        ? 'Đính kèm ảnh hoặc tệp'
+                        : 'Đổi tệp đính kèm',
+                    onPressed: actionsLocked || _attachmentUpload != null
                         ? null
-                        : () {
-                            FocusManager.instance.primaryFocus?.unfocus();
-                            setState(() {
-                              _showVoicePanel = false;
-                              _showEmojiPicker = !_showEmojiPicker;
-                            });
-                          },
-                    icon: Icon(
-                      _showEmojiPicker
-                          ? Icons.keyboard_rounded
-                          : Icons.emoji_emotions_outlined,
-                      color: scheme.primary,
-                    ),
+                        : _openAttachments,
+                    color: scheme.primary,
+                    icon: const Icon(Icons.add_circle_outline_rounded),
                   ),
                   Expanded(
                     child: TextField(
@@ -1239,81 +1294,78 @@ class _ChatPageState extends ConsumerState<ChatPage>
                         }
                       },
                       minLines: 1,
-                      maxLines: 5,
+                      maxLines: availableHeight < 240 ? 1 : 4,
                       keyboardType: TextInputType.multiline,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: InputDecoration(
                         hintText: _pendingAttachment == null
-                            ? 'Tin nhắn'
-                            : 'Thêm chú thích...',
-                        isDense: true,
+                            ? 'Nhập tin nhắn'
+                            : 'Thêm chú thích',
+                        fillColor: theme.scaffoldBackgroundColor,
+                        suffixIcon: IconButton(
+                          tooltip: _showEmojiPicker
+                              ? 'Đóng biểu tượng cảm xúc'
+                              : 'Chọn biểu tượng cảm xúc',
+                          onPressed:
+                              voiceLocked ||
+                                  _attachmentUpload != null ||
+                                  _pickingAttachment
+                              ? null
+                              : () {
+                                  _composerFocus.unfocus();
+                                  setState(() {
+                                    _showVoicePanel = false;
+                                    _showEmojiPicker = !_showEmojiPicker;
+                                  });
+                                },
+                          color: scheme.primary,
+                          icon: Icon(
+                            _showEmojiPicker
+                                ? Icons.keyboard_rounded
+                                : Icons.emoji_emotions_outlined,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: _composerController,
-                    builder: (context, value, child) =>
-                        value.text.trim().isEmpty && _pendingAttachment == null
-                        ? child!
-                        : const SizedBox.shrink(),
-                    child: IconButton(
-                      key: const ValueKey('open-voice-panel'),
-                      tooltip: _showVoicePanel ? 'Đóng ghi âm' : 'Mở ghi âm',
-                      onPressed:
-                          _sending ||
-                              _pickingAttachment ||
-                              _voiceBusy ||
-                              _speechActive ||
-                              _recording ||
-                              _recordedVoice != null
-                          ? null
-                          : _showVoicePanel
-                          ? _closeVoicePanel
-                          : _openVoicePanel,
-                      icon: Icon(
-                        _showVoicePanel
-                            ? Icons.keyboard_voice_rounded
-                            : Icons.mic_none_rounded,
-                        color: scheme.primary,
-                      ),
-                    ),
-                  ),
+                  const SizedBox(width: AppSpacing.sm),
                   ValueListenableBuilder<TextEditingValue>(
                     valueListenable: _composerController,
                     builder: (context, value, _) {
                       final canSend =
                           value.text.trim().isNotEmpty ||
                           _pendingAttachment != null;
-                      return IconButton.filled(
-                        tooltip: _pendingAttachment != null
-                            ? 'Gửi tệp đính kèm'
-                            : canSend
-                            ? 'Gửi tin nhắn'
-                            : 'Đính kèm ảnh hoặc tệp',
-                        onPressed:
-                            _sending ||
-                                _pickingAttachment ||
-                                _voiceBusy ||
-                                _speechActive ||
-                                _recording ||
-                                _recordedVoice != null
+                      if (_sending || canSend) {
+                        return IconButton.filled(
+                          tooltip: _pendingAttachment != null
+                              ? 'Gửi tệp đính kèm'
+                              : 'Gửi tin nhắn',
+                          onPressed: actionsLocked ? null : _sendMessage,
+                          icon: _sending
+                              ? SizedBox.square(
+                                  dimension: 20,
+                                  child: CircularProgressIndicator(
+                                    color: scheme.primary,
+                                    strokeWidth: 2,
+                                    semanticsLabel: 'Đang gửi',
+                                  ),
+                                )
+                              : const Icon(Icons.send_rounded),
+                        );
+                      }
+                      return IconButton.filledTonal(
+                        key: const ValueKey('open-voice-panel'),
+                        tooltip: _showVoicePanel ? 'Đóng ghi âm' : 'Mở ghi âm',
+                        onPressed: actionsLocked
                             ? null
-                            : canSend
-                            ? _sendMessage
-                            : _openAttachments,
-                        icon: _sending
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Icon(
-                                canSend
-                                    ? Icons.send_rounded
-                                    : Icons.attach_file_rounded,
-                              ),
+                            : _showVoicePanel
+                            ? _closeVoicePanel
+                            : _openVoicePanel,
+                        icon: Icon(
+                          _showVoicePanel
+                              ? Icons.keyboard_voice_rounded
+                              : Icons.mic_none_rounded,
+                        ),
                       );
                     },
                   ),
@@ -1639,6 +1691,12 @@ class _ChatPageState extends ConsumerState<ChatPage>
     );
   }
 
+  bool _sameRun(ChatMessage previous, ChatMessage next) =>
+      previous.senderId == next.senderId &&
+      _sameDay(previous.createdAt.toLocal(), next.createdAt.toLocal()) &&
+      next.createdAt.difference(previous.createdAt) <
+          const Duration(minutes: 5);
+
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
@@ -1748,7 +1806,8 @@ class _MessageBubble extends ConsumerWidget {
     required this.onLongPress,
     this.currentUserId,
     required this.isMine,
-    required this.showPeerAvatar,
+    required this.startsRun,
+    required this.endsRun,
     required this.peerName,
     this.peerAvatarUrl,
     this.onHeart,
@@ -1761,7 +1820,8 @@ class _MessageBubble extends ConsumerWidget {
   final VoidCallback onLongPress;
   final String? currentUserId;
   final bool isMine;
-  final bool showPeerAvatar;
+  final bool startsRun;
+  final bool endsRun;
   final String peerName;
   final String? peerAvatarUrl;
   final VoidCallback? onHeart;
@@ -1827,7 +1887,7 @@ class _MessageBubble extends ConsumerWidget {
             SizedBox(
               width: 32,
               height: 32,
-              child: showPeerAvatar
+              child: startsRun
                   ? Tooltip(
                       message: 'Xem thông tin $peerName',
                       child: InkWell(
@@ -1853,7 +1913,10 @@ class _MessageBubble extends ConsumerWidget {
                     math.min(MediaQuery.sizeOf(context).width, 620) * 0.78,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                padding: EdgeInsets.only(
+                  top: startsRun ? AppSpacing.sm : 2,
+                  bottom: endsRun ? AppSpacing.xs : 0,
+                ),
                 child: Column(
                   crossAxisAlignment: isMine
                       ? CrossAxisAlignment.end
@@ -1874,17 +1937,21 @@ class _MessageBubble extends ConsumerWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppSpacing.lg,
-                                vertical: AppSpacing.md,
+                                vertical: AppSpacing.sm,
                               ),
                               decoration: BoxDecoration(
                                 color: isMine
                                     ? scheme.primaryContainer
                                     : scheme.surface,
                                 borderRadius: BorderRadius.only(
-                                  topLeft: const Radius.circular(20),
-                                  topRight: const Radius.circular(20),
-                                  bottomLeft: Radius.circular(isMine ? 20 : 6),
-                                  bottomRight: Radius.circular(isMine ? 6 : 20),
+                                  topLeft: Radius.circular(
+                                    !isMine && !startsRun ? 8 : 18,
+                                  ),
+                                  topRight: Radius.circular(
+                                    isMine && !startsRun ? 8 : 18,
+                                  ),
+                                  bottomLeft: Radius.circular(isMine ? 18 : 8),
+                                  bottomRight: Radius.circular(isMine ? 8 : 18),
                                 ),
                               ),
                               child: Column(
@@ -1996,8 +2063,12 @@ class _MessageBubble extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      alignment: isMine
+                          ? WrapAlignment.end
+                          : WrapAlignment.start,
+                      spacing: AppSpacing.xs,
                       children: [
                         Text(
                           time,
@@ -2006,9 +2077,7 @@ class _MessageBubble extends ConsumerWidget {
                           ),
                         ),
                         if (isMine) ...[
-                          const SizedBox(width: AppSpacing.xs),
                           Icon(status.$2, size: 15, color: status.$3),
-                          const SizedBox(width: 3),
                           Text(
                             status.$1,
                             style: theme.textTheme.labelSmall?.copyWith(

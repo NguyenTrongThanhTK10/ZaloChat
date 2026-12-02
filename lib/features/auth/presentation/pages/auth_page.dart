@@ -158,17 +158,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                   letterSpacing: -0.7,
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                widget.register
-                    ? 'Bắt đầu những cuộc trò chuyện ý nghĩa cùng Lumi Chat.'
-                    : 'Đăng nhập để tiếp tục trò chuyện\ncùng những người bạn yêu quý.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpacing.xl),
               if (widget.register) ...[
                 _fieldLabel(context, 'Tên hiển thị'),
                 Semantics(
@@ -291,74 +281,50 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 ),
               ],
               const SizedBox(height: 28),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2479EC), Color(0xFF135CCE)],
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    if (!_busy)
-                      BoxShadow(
-                        color: AppColors.blue.withValues(alpha: 0.23),
-                        blurRadius: 18,
-                        offset: const Offset(0, 7),
-                      ),
-                  ],
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  textStyle: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                child: FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    disabledBackgroundColor: Colors.transparent,
-                    foregroundColor: Colors.white,
-                    disabledForegroundColor: Colors.white.withValues(
-                      alpha: 0.85,
-                    ),
-                    minimumSize: const Size.fromHeight(56),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    textStyle: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (_busy) ...[
-                        const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                      Flexible(
-                        child: Text(
-                          _busy
-                              ? (widget.register
-                                    ? 'Đang tạo tài khoản…'
-                                    : 'Đang đăng nhập…')
-                              : (widget.register
-                                    ? 'Tạo tài khoản'
-                                    : 'Đăng nhập'),
-                          textAlign: TextAlign.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (_busy) ...[
+                      SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      if (!_busy) ...[
-                        const SizedBox(width: 10),
-                        const Icon(Icons.arrow_forward_rounded, size: 19),
-                      ],
+                      const SizedBox(width: 10),
                     ],
-                  ),
+                    Flexible(
+                      child: Text(
+                        _busy
+                            ? (widget.register
+                                  ? 'Đang tạo tài khoản…'
+                                  : 'Đang đăng nhập…')
+                            : (widget.register ? 'Tạo tài khoản' : 'Đăng nhập'),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    if (!_busy) ...[
+                      const SizedBox(width: 10),
+                      const Icon(Icons.arrow_forward_rounded, size: 19),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(height: 20),

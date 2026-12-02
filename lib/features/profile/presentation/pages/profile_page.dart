@@ -71,21 +71,10 @@ class ProfilePage extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final textSize = ref.watch(messageTextSizeProvider);
     final showPreview = ref.watch(messagePreviewProvider);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Cá nhân',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.6,
-          ),
-        ),
-        backgroundColor: theme.scaffoldBackgroundColor,
-        toolbarHeight: 72,
-      ),
+      appBar: AppBar(title: const Text('Cá nhân')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
@@ -181,23 +170,6 @@ class ProfilePage extends ConsumerWidget {
                     },
                   ),
                 ],
-              ),
-              const SizedBox(height: 28),
-              Text(
-                'Lumi Chat',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Phiên bản 0.1.0',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                ),
               ),
             ],
           ),

@@ -36,7 +36,7 @@ class AuthBrandPanel extends StatelessWidget {
             child: _Halo(size: expanded ? 420 : 300),
           ),
           Padding(
-            padding: EdgeInsets.all(expanded ? 40 : 24),
+            padding: EdgeInsets.all(expanded ? 40 : 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -71,40 +71,12 @@ class AuthBrandPanel extends StatelessWidget {
                   ],
                 ),
                 if (expanded) ...[
-                  const SizedBox(height: 56),
-                  Text(
-                    'Gần nhau hơn,\nqua từng lời nhắn.',
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                      letterSpacing: -1,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Một nơi để chia sẻ mỗi ngày và giữ kết nối\nvới những người bạn yêu quý.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      height: 1.6,
-                    ),
-                  ),
-                  const SizedBox(height: 36),
-                ] else
-                  const SizedBox(height: 12),
-                Center(
-                  child: SizedBox(
-                    width: expanded ? 340 : 250,
-                    height: expanded ? 200 : 94,
-                    child: const _ChatIllustration(),
-                  ),
-                ),
-                if (expanded) ...[
-                  const SizedBox(height: 36),
-                  Text(
-                    'Mỗi cuộc trò chuyện đều có một khởi đầu.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.8),
+                  const SizedBox(height: 32),
+                  Center(
+                    child: SizedBox(
+                      width: 340,
+                      height: 200,
+                      child: const _ChatIllustration(),
                     ),
                   ),
                 ],

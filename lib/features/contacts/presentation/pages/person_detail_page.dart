@@ -45,7 +45,6 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
   Widget build(BuildContext context) {
     final user = ref.watch(userDetailProvider(widget.userId));
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Thông tin cá nhân')),
@@ -81,12 +80,6 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          person.email,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: scheme.onSurfaceVariant),
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         FilledButton.icon(

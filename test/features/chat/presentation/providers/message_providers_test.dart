@@ -342,6 +342,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Bản kế hoạch mới');
+        await tester.pump();
+        expect(find.byTooltip('Gửi tin nhắn'), findsOneWidget);
         await tester.tap(find.byTooltip('Đính kèm ảnh hoặc tệp'));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('attach-file')));
@@ -349,7 +352,6 @@ void main() {
         expect(attachments.pickedImages, [false]);
         expect(find.text('ke-hoach.pdf'), findsOneWidget);
         expect(find.byKey(const ValueKey('open-voice-panel')), findsNothing);
-        await tester.enterText(find.byType(TextField), 'Bản kế hoạch mới');
         final failure = Completer<ChatMessage>();
         repository.nextAttachmentResult = failure.future;
         await tester.tap(find.byTooltip('Gửi tệp đính kèm'));

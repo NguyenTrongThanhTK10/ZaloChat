@@ -101,41 +101,128 @@ class ChatApp extends ConsumerWidget {
   }
 }
 
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.selectedIndex, required this.child});
+
+  static const _destinations = [
+    (
+      path: '/',
+      label: 'Tin nhắn',
+      icon: Icons.chat_bubble_outline_rounded,
+      selectedIcon: Icons.chat_bubble_rounded,
+    ),
+    (
+      path: '/people',
+      label: 'Mọi người',
+      icon: Icons.people_outline_rounded,
+      selectedIcon: Icons.people_rounded,
+    ),
+    (
+      path: '/profile',
+      label: 'Cá nhân',
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
+    ),
+  ];
 
   final int selectedIndex;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) => context.go(switch (index) {
-          0 => '/',
-          1 => '/people',
-          _ => '/profile',
-        }),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline_rounded),
-            selectedIcon: Icon(Icons.chat_bubble_rounded),
-            label: 'Tin nhắn',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final unreadCount = ref.watch(unreadCountProvider);
+
+    Widget destinationIcon(int index, IconData icon) {
+      if (index != 0 || unreadCount == 0) return Icon(icon);
+      return Semantics(
+        label: '$unreadCount tin nhắn chưa đọc',
+        excludeSemantics: true,
+        child: Badge(
+          label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
+          backgroundColor: scheme.primary,
+          textColor: scheme.onPrimary,
+          child: Icon(icon),
+        ),
+      );
+    }
+
+    void select(int index) {
+      if (selectedIndex != index) context.go(_destinations[index].path);
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 840 && constraints.maxHeight >= 480) {
+          return Scaffold(
+            body: Row(
+              children: [
+                ColoredBox(
+                  color: scheme.surface,
+                  child: SafeArea(
+                    right: false,
+                    child: NavigationRail(
+                      leading: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.lg,
+                        ),
+                        child: Icon(
+                          Icons.forum_rounded,
+                          color: scheme.primary,
+                          size: 28,
+                          semanticLabel: 'Lumi Chat',
+                        ),
+                      ),
+                      selectedIndex: selectedIndex,
+                      onDestinationSelected: select,
+                      destinations: [
+                        for (final (index, destination)
+                            in _destinations.indexed)
+                          NavigationRailDestination(
+                            icon: destinationIcon(index, destination.icon),
+                            selectedIcon: destinationIcon(
+                              index,
+                              destination.selectedIcon,
+                            ),
+                            label: Text(destination.label),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 792),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          body: child,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: selectedIndex,
+            onDestinationSelected: select,
+            destinations: [
+              for (final (index, destination) in _destinations.indexed)
+                NavigationDestination(
+                  icon: destinationIcon(index, destination.icon),
+                  selectedIcon: destinationIcon(
+                    index,
+                    destination.selectedIcon,
+                  ),
+                  label: destination.label,
+                ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.people_outline_rounded),
-            selectedIcon: Icon(Icons.people_rounded),
-            label: 'Mọi người',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Cá nhân',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
